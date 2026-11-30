@@ -7,7 +7,7 @@
 ---
 
 ### [0:00 - 0:50] Introdução e Alinhamento Arquitetural
-- "Boa tarde a todos e ao professor. Apresento meu mini projeto individual de especificação de cenários de teste para o módulo de **Gestão de Turbinas Eólicas** do BVapp.
+- "Boa tarde a todos e ao professor. Apresento meu mini projeto individual de elaboração e automação TDD de cenários de teste para o módulo de **Gestão de Turbinas Eólicas** do BVapp.
 - Seguindo rigorosamente as diretrizes da disciplina e o feedback do professor:
   1. Unificamos todo o ciclo de vida do ativo em **1 único teste de CRUD completo (`UCS001 — Manter turbinas eólicas`)**.
   2. As funcionalidades que não são CRUD foram organizadas em **testes separados para cada funcionalidade**, gerando o teste de **Exportação Coletiva da Consulta (`UCS002`)** e o teste de **Exportação da Ficha Técnica Individual (`UCS003`)**.
@@ -36,6 +36,6 @@
 ---
 
 ### [4:00 - 5:00] Rastreabilidade, Dúvidas de Requisitos e Encerramento
-- "Em `docs/matriz-rastreabilidade.md`, todos os critérios de aceitação da Epic 2.1.2 estão mapeados aos fluxos.
+- "Em `docs/matriz-rastreabilidade.md`, todos os critérios de aceitação da Epic 2.1.2 estão mapeados aos fluxos e aos métodos automatizados.
 - Em `docs/pendencias.md`, registrei ambiguidades reais encontradas na especificação de origem, como a conversão de unidades de potência (W para kW) e as regras de exclusão definitiva.
-- A entrega é puramente documental, padronizada e pronta para fundamentar futuras etapas de automação de testes funcionais. Muito obrigado!"
+- A suíte está estruturada com especificação comentada, testes automatizados em Selenium/unittest validados contra `app/server.py` (22/22 testes passando) e pronta para apresentação e entrega. Muito obrigado!"
