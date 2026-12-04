@@ -1,59 +1,95 @@
-# BVAPP — Cenários de Teste de Ícaro
+# BVAPP — Turbinas Eólicas
 
-Projeto da atividade **Elaboração e Automação de Cenários de Teste (TDD) do BVapp**, da disciplina **Verificação, Validação e Teste de Software (VVTS)**.
+Projeto acadêmico da disciplina **Verificação, Validação e Teste de Software (VVTS)**, de Ícaro Pontes. O módulo demonstra cenários automatizados para Gestão de Ativos — Turbinas Eólicas (EPIC 2.1.2).
 
-**Responsável acadêmico:** Ícaro Pontes.  
-**Data:** 30/11/2026.  
-**Módulo:** Gestão de Ativos — Turbinas Eólicas (EPIC 2.1.2).  
+## Arquitetura
 
-## 🎯 Arquitetura da Entrega
+- **Django** atende as páginas, operações CRUD e exportações.
+- **JSON** persiste os registros em `data/turbinas.json`. O caminho pode ser alterado com `TURBINAS_DATA_FILE`.
+- `turbinas/repository.py` contém a leitura e gravação; `services.py` e `validators.py` concentram as regras do domínio; `reports.py` gera CSV e PDF; os templates HTML ficam em `turbinas/templates/turbinas/`.
+- A aplicação não usa banco SQL para os dados de turbinas. O SQLite em memória configurado no Django serve apenas ao harness de testes.
+- `functional_tests/` contém os cenários Selenium. `turbinas/tests.py` contém testes unitários e de rotas.
 
-Em conformidade com a estrutura de testes funcionais (TDD) e o feedback da disciplina:
-1. **1 Cenário de CRUD Completo (`UCS001 — Manter turbinas eólicas` — 12 testes):**
-   - **Fluxo Principal (`[FP]`):** Inclusão, consulta, atualização e exclusão integradas em um ciclo completo (`test_crud_completo_turbina_eolica`).
-   - **Fluxos Alternativos (`[A4]` a `[A14]`):** Métodos independentes cobrindo validações de campos obrigatórios, duplicidade de número de série, potência inválida, cronologia de datas, par de garantias, inversor inativo, alteração rápida de status com confirmação/cancelamento, impedimentos de exclusão por histórico e controle de autorização (`403 Forbidden`).
-2. **Cenários Isolados para Funcionalidades Não-CRUD:**
-   - **`UCS002 — Exportar consulta de turbinas eólicas` (6 testes):** Extração em lote da consulta filtrada nos formatos CSV (13 colunas obrigatórias) e PDF consolidado, além de filtros combinados (`AND`), bloqueio de consulta vazia, autorização e controle de duplo clique/falha.
-   - **`UCS003 — Exportar ficha técnica individual de turbina eólica` (4 testes):** Emissão diagramada em PDF da ficha técnica individual, inclusão de seções complementares (histórico operacional e cooperativa), tratamento de ativo inexistente e controle de acesso.
-3. **Aplicação Alvo de Validação (`app/server.py`):**
-   - Servidor web em Flask que implementa as rotas, regras de negócio, paginação, filtros e geradores de CSV/PDF utilizados para validar toda a suíte Selenium em ciclo TDD.
+## Cenários automatizados
 
----
+| Identificador | Cenário | Arquivo | Testes |
+|---|---|---|---:|
+| UCS001 | Manter turbinas eólicas: CRUD completo e fluxos alternativos | [test_UCS001_manter_turbinas_eolicas.py](functional_tests/ativos/turbinas_eolicas/test_UCS001_manter_turbinas_eolicas.py) | 12 |
+| UCS002 | Exportar consulta coletiva em CSV/PDF | [test_UCS002_exportar_consulta_turbinas_eolicas.py](functional_tests/ativos/turbinas_eolicas/test_UCS002_exportar_consulta_turbinas_eolicas.py) | 6 |
+| UCS003 | Exportar ficha técnica individual em PDF | [test_UCS003_exportar_ficha_individual_turbina.py](functional_tests/ativos/turbinas_eolicas/test_UCS003_exportar_ficha_individual_turbina.py) | 4 |
 
-## 📋 Lista de Cenários de Teste
+O projeto também tem 18 testes unitários para persistência, regras de negócio, rotas, filtros e exportações.
 
-| Identificador | Título do Cenário | Arquivo | Natureza | Cobertura / Status TDD |
-| :--- | :--- | :--- | :--- | :--- |
-| **UCS001** | [Manter turbinas eólicas](functional_tests/ativos/turbinas_eolicas/UCS001_manter_turbinas_eolicas.py) | `UCS001_manter_turbinas_eolicas.py` | CRUD Completo | **12 testes (`OK`):** FP (CRUD integrado) + 11 fluxos alternativos (`[A4]` a `[A14]`). |
-| **UCS002** | [Exportar consulta de turbinas eólicas](functional_tests/ativos/turbinas_eolicas/UCS002_exportar_consulta_turbinas_eolicas.py) | `UCS002_exportar_consulta_turbinas_eolicas.py` | Funcionalidade Não-CRUD | **6 testes (`OK`):** FP (CSV 13 colunas) + 5 fluxos alternativos (`[A1]` a `[A5]`). |
-| **UCS003** | [Exportar ficha técnica individual de turbina eólica](functional_tests/ativos/turbinas_eolicas/UCS003_exportar_ficha_individual_turbina.py) | `UCS003_exportar_ficha_individual_turbina.py` | Funcionalidade Não-CRUD | **4 testes (`OK`):** FP (PDF individual) + 3 fluxos alternativos (`[A1]` a `[A3]`). |
+## Instalação
 
----
+Requisitos: Python 3.11 ou superior e Google Chrome (ou Firefox, se selecionado no runner).
 
-## 🚀 Como Executar os Testes Automatizados
+Com [uv](https://docs.astral.sh/uv/):
 
-### Pré-requisitos
-- Python 3.12+ e navegador Google Chrome instalados.
-- Dependências Python (`flask` e `selenium`):
-  pip install flask selenium
+```powershell
+uv sync
+```
 
-### Passo a Passo de Execução
-1. **Iniciar a aplicação alvo (Terminal 1):**
-   python app/server.py
+Ou com pip:
 
-2. **Executar toda a suíte de testes funcionais (Terminal 2):**
-   python -m unittest discover -s functional_tests/ativos/turbinas_eolicas -p "UCS*.py" -v
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-3. **Executar um cenário específico individualmente:**
-   python functional_tests/ativos/turbinas_eolicas/UCS001_manter_turbinas_eolicas.py
-   python functional_tests/ativos/turbinas_eolicas/UCS002_exportar_consulta_turbinas_eolicas.py
-   python functional_tests/ativos/turbinas_eolicas/UCS003_exportar_ficha_individual_turbina.py
+## Executar a aplicação
 
----
+```powershell
+uv run python manage.py runserver
+```
 
-## 🧭 Documentação de Apoio
+Sem `uv`, use `python manage.py runserver`. A aplicação fica em `http://127.0.0.1:8000/`. Na primeira leitura, o arquivo JSON é criado com o catálogo de demonstração.
 
-1. [Escopo e Fontes](docs/escopo-e-fontes.md) — Contextualização dos requisitos da Epic 2.1.2.
-2. [Matriz de Rastreabilidade](docs/matriz-rastreabilidade.md) — Mapeamento entre requisitos, fluxos TDD e métodos de teste automatizados.
-3. [Pendências](docs/pendencias.md) — Catálogo de lacunas e definições dos requisitos.
-4. [Roteiro de Apresentação](docs/roteiro-apresentacao.md) — Guia estruturado de demonstração do projeto.
+Para usar outro arquivo de dados, defina `TURBINAS_DATA_FILE` antes de iniciar o servidor. Em PowerShell:
+
+```powershell
+$env:TURBINAS_DATA_FILE = "D:\dados\turbinas.json"
+uv run python manage.py runserver
+```
+
+## Executar os testes
+
+O comando recomendado executa os testes unitários e Selenium em modo headless e funciona no Windows e Linux:
+
+```powershell
+.\run_tests.ps1
+```
+
+```bash
+./run_tests.sh
+```
+
+Para executar os testes com a janela do navegador visível:
+
+```powershell
+.\run_tests.ps1 -Headed
+```
+
+```bash
+HEADLESS=0 ./run_tests.sh
+```
+
+Para rodar apenas os testes unitários:
+
+```powershell
+uv run python manage.py test turbinas -v 2
+```
+
+O runner usa `uv` quando disponível e `python`/`python3` como alternativa. `SELENIUM_BROWSER=firefox` seleciona Firefox; por padrão, usa Chrome.
+
+## Histórico TDD
+
+Os ciclos da fase 3 estão registrados em commits separados: testes Red, implementação Green e refatoração. O histórico inclui os ciclos de persistência JSON, regras do domínio e rotas/relatórios.
+
+## Documentação
+
+- [Escopo e fontes](docs/escopo-e-fontes.md)
+- [Matriz de rastreabilidade](docs/matriz-rastreabilidade.md)
+- [Pendências de requisitos](docs/pendencias.md)
+- [Roteiro de apresentação](docs/roteiro-apresentacao.md)
