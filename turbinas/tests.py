@@ -96,7 +96,7 @@ class RegrasDeNegocioTests(SimpleTestCase):
     def test_unicidade_verifica_todos_os_registros_persistidos(self):
         self.repository.criar({**self.turbina_valida, "numero_serie": "TUR-CUSTOM-777"})
 
-        with self.assertRaisesMessage(ValueError, "número de série"):
+        with self.assertRaisesRegex(ValueError, "(?i)número de série"):
             validar_turbina(
                 {**self.turbina_valida, "numero_serie": "TUR-CUSTOM-777"},
                 self.repository,
@@ -129,6 +129,17 @@ class RegrasDeNegocioTests(SimpleTestCase):
             validar_turbina(
                 {**self.turbina_valida, "data_operacao": "2026-01-01"}, self.repository
             )
+
+    def test_validacao_compara_datas_presentes_mesmo_quando_instalacao_foi_omitida(self):
+        dados = {
+            **self.turbina_valida,
+            "data_instalacao": "",
+            "garantia_instalacao": "",
+            "data_operacao": "2025-12-01",
+        }
+
+        with self.assertRaisesRegex(ValueError, "cronológica"):
+            validar_turbina(dados, self.repository)
 
     def test_validacao_exige_data_e_garantia_em_par(self):
         with self.assertRaisesMessage(ValueError, "garantia"):
