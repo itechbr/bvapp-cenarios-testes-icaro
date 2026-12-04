@@ -275,9 +275,17 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         # 🟠 [A5] - TENTATIVA DE INCLUSÃO COM NÚMERO DE SÉRIE DUPLICADO
         # ---------------------------------------------------------------
 
-        # 27. No passo 2, o ator informa um Número de Série que já se encontra cadastrado no sistema para outro ativo.
+        # Primeiro cadastra uma série criada neste teste para provar que a unicidade
+        # consulta os dados persistidos e não depende de um identificador fixo.
+        numero_serie_dinamico = "TUR-EOL-DUP-DINAMICA-900"
         self.browser.get(self.url("nova"))
-        self._preencher_campos_obrigatorios_basicos("TUR-EOL-JA-CADASTRADO")
+        self._preencher_campos_obrigatorios_basicos(numero_serie_dinamico)
+        self.find("btn_salvar").click()
+        self.assertIn("Turbina eólica cadastrada com sucesso", self.find("success_message").text)
+
+        # 27. No passo 2, informa novamente um número de série que acabou de ser cadastrado.
+        self.browser.get(self.url("nova"))
+        self._preencher_campos_obrigatorios_basicos(numero_serie_dinamico)
 
         # 28. O ator clica em "Salvar".
         self.find("btn_salvar").click()
