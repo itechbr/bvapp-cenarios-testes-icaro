@@ -4,7 +4,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from turbinas.repository import TurbinaRepository
 from turbinas.services import (
@@ -133,3 +133,79 @@ class RegrasDeNegocioTests(SimpleTestCase):
     def test_validacao_exige_data_e_garantia_em_par(self):
         with self.assertRaisesMessage(ValueError, "garantia"):
             validar_turbina({**self.turbina_valida, "garantia_compra": ""}, self.repository)
+
+
+class RotasEExportacoesTests(TestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+        self.settings_override = override_settings(
+            TURBINAS_DATA_FILE=Path(self.temp_dir.name) / "turbinas.json"
+        )
+        self.settings_override.enable()
+        self.addCleanup(self.settings_override.disable)
+        self.repository = TurbinaRepository(Path(self.temp_dir.name) / "turbinas.json")
+        self.repository.resetar()
+
+    def test_listagem_renderiza_catalogo_e_filtros_combinados(self):
+        resposta = self.client.get("/ativos/turbinas-eolicas/", {
+            "fabricante": "Vestas", "potencia_min": "2200000",
+        })
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Listagem de Turbinas Eólicas")
+        self.assertContains(resposta, "TUR-EOL-004")
+        self.assertNotContains(resposta, "TUR-EOL-001\"")
+
+    def test_csv_tem_13_colunas_e_exporta_registros_filtrados(self):
+        resposta = self.client.get(
+            "/ativos/turbinas-eolicas/exportar/csv/?potencia_min=2200000"
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn("text/csv", resposta["Content-Type"])
+        linhas = resposta.content.decode("utf-8-sig").splitlines()
+        self.assertEqual(len(linhas[0].split(";")), 13)
+        self.assertIn("TUR-EOL-004", "\n".join(linhas))
+        self.assertNotIn("TUR-EOL-001", "\n".join(linhas))
+
+    def test_pdf_coletivo_e_individual_tem_assinatura_pdf_e_isola_ativo(self):
+        coletivo = self.client.get("/ativos/turbinas-eolicas/exportar/pdf/")
+        individual = self.client.get(
+            "/ativos/turbinas-eolicas/TUR-EOL-001/exportar/pdf/"
+        )
+
+        self.assertTrue(coletivo.content.startswith(b"%PDF"))
+        self.assertTrue(individual.content.startswith(b"%PDF"))
+        texto = individual.content.decode("latin-1", errors="ignore")
+        self.assertIn("TUR-EOL-001", texto)
+        self.assertNotIn("TUR-EOL-HIST-002", texto)
+
+    def test_exportacao_bloqueia_usuario_sem_permissao(self):
+        self.client.cookies["sem_permissao"] = "1"
+
+        resposta = self.client.get("/ativos/turbinas-eolicas/exportar/csv/")
+
+        self.assertEqual(resposta.status_code, 403)
+
+    def test_criacao_e_edicao_persistem_e_serie_duplicada_e_rejeitada(self):
+        url_nova = "/ativos/turbinas-eolicas/nova/"
+        dados = {
+            "numero_serie": "TUR-UNIT-900", "potencia_nominal": "2000000",
+            "inversor": "INV-001", "modelo": "Vestas V150",
+            "fornecedor": "Vestas do Brasil", "fabricante": "Vestas Wind Systems",
+            "data_compra": "2026-01-10", "garantia_compra": "24",
+            "data_instalacao": "2026-02-15", "garantia_instalacao": "12",
+            "data_operacao": "2026-03-01", "status": "Ativo",
+        }
+        criada = self.client.post(url_nova, dados)
+        duplicada = self.client.post(url_nova, dados)
+        editada = self.client.post(
+            "/ativos/turbinas-eolicas/TUR-UNIT-900/editar/",
+            {**dados, "potencia_nominal": "2500000"},
+        )
+
+        self.assertEqual(criada.status_code, 302)
+        self.assertEqual(duplicada.status_code, 200)
+        self.assertEqual(editada.status_code, 302)
+        self.assertEqual(self.repository.buscar("TUR-UNIT-900")["potencia_nominal"], "2500000")
