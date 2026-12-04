@@ -1,11 +1,12 @@
 <!doctype html><html lang="pt-br"><head><meta charset="utf-8"><title>Turbinas Eólicas</title>
 <style>body{font:16px Arial;margin:2rem;color:#222}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:.45rem}button,a{margin:.15rem}.alert-success{color:#075} .alert-danger{color:#900}.modal{display:none;border:2px solid #555;padding:1rem;background:#fff}.pagination{margin:1rem}</style></head><body>
 <h1>Listagem de Turbinas Eólicas</h1>
-{% if mensagem_sucesso %}<div class="alert-success" id="mensagem-sucesso">{{ mensagem_sucesso }}</div>{% endif %}
+<div class="alert-success" id="mensagem-sucesso" {% if not mensagem_sucesso %}style="display:none"{% endif %}>{{ mensagem_sucesso }}</div>
 <form method="get" action="/ativos/turbinas-eolicas/">{% csrf_token %}
 <input name="busca" value="{{ filtros.busca }}" placeholder="Número de Série ou Modelo">
-<select name="status"><option value="">Todos os status</option><option {% if filtros.status == 'Ativo' %}selected{% endif %}>Ativo</option><option {% if filtros.status == 'Inativo' %}selected{% endif %}>Inativo</option><option {% if filtros.status == 'Em Manutenção' %}selected{% endif %}>Em Manutenção</option></select>
-<input name="usina" value="{{ filtros.usina }}" placeholder="Usina"><input name="fabricante" value="{{ filtros.fabricante }}" placeholder="Fabricante">
+<select name="status"><option value="">Todos os status</option><option value="Ativo" {% if filtros.status == 'Ativo' %}selected{% endif %}>Ativo</option><option value="Inativo" {% if filtros.status == 'Inativo' %}selected{% endif %}>Inativo</option><option value="Em Manutenção" {% if filtros.status == 'Em Manutenção' %}selected{% endif %}>Em Manutenção</option></select>
+<select name="usina"><option value="">Todas as usinas</option><option value="Usina Serra do Mel" {% if filtros.usina == 'Usina Serra do Mel' %}selected{% endif %}>Usina Serra do Mel</option></select>
+<select name="fabricante"><option value="">Todos os fabricantes</option><option value="Vestas Wind Systems" {% if filtros.fabricante == 'Vestas Wind Systems' %}selected{% endif %}>Vestas Wind Systems</option></select>
 <input type="date" name="data_instalacao_inicio" value="{{ filtros.data_instalacao_inicio }}"><input type="date" name="data_instalacao_fim" value="{{ filtros.data_instalacao_fim }}"><input name="potencia_min" value="{{ filtros.potencia_min }}" placeholder="Potência mínima">
 <button id="btn-pesquisar" type="submit">Pesquisar</button><a href="/ativos/turbinas-eolicas/">Limpar Filtros</a></form>
 <p><a id="btn-nova-turbina" href="/ativos/turbinas-eolicas/nova/">+ Nova Turbina Eólica</a>
@@ -17,7 +18,7 @@
 <a class="btn-detalhes" title="Visualizar Detalhes" href="/ativos/turbinas-eolicas/{{ t.numero_serie }}/">Detalhes</a><a class="btn-editar" title="Editar" href="/ativos/turbinas-eolicas/{{ t.numero_serie }}/editar/">Editar</a>
 <button type="button" class="btn-alterar-status" onclick="abrirStatus('{{ t.numero_serie }}','{{ t.status }}')">Status</button><button type="button" class="btn-excluir" onclick="abrirExclusao('{{ t.numero_serie }}',{{ t.has_historico|yesno:'true,false' }})">Excluir</button></td></tr>{% empty %}<tr><td colspan="7">Nenhuma turbina encontrada</td></tr>{% endfor %}
 </tbody></table><div class="pagination">{% for p in "x"|ljust:total_paginas %}{% endfor %}Página {{ pagina }} de {{ total_paginas }}</div>
-<div id="modal-alterar-status" class="modal"><p>Deseja alterar o status de <span id="serie-status"></span>? Novo status: <span id="novo-status"></span></p><button id="btn-confirmar-status" onclick="confirmarStatus()">Confirmar status</button><button id="btn-cancelar-status" onclick="fechar('modal-alterar-status')">Cancelar</button></div>
+<div id="modal-alterar-status" class="modal"><p>Deseja alterar o status de <span id="serie-status"></span>? <span id="novo-status"></span></p><button id="btn-confirmar-status" onclick="confirmarStatus()">Confirmar status</button><button id="btn-cancelar-status" onclick="fechar('modal-alterar-status')">Cancelar</button></div>
 <div id="modal-confirmacao-exclusao" class="modal"><p>Deseja confirmar a exclusão da turbina <span id="serie-exclusao"></span>?</p><button id="btn-confirmar-exclusao" onclick="confirmarExclusao()">Confirmar exclusão</button><button id="btn-cancelar-exclusao" onclick="fechar('modal-confirmacao-exclusao')">Cancelar</button></div>
 <div id="mensagem-aviso" class="alert-danger" style="display:none"></div><div id="mensagem-erro" class="alert-danger" style="display:none"></div>
 <script>

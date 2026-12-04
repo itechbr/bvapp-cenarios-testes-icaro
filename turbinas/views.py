@@ -94,6 +94,8 @@ def listagem(request):
 
 
 def formulario(request, serie=None):
+    if sem_permissao(request):
+        return _erro(request, "403 Forbidden: acesso negado por falta de permissão.", 403)
     editar = serie is not None
     repo = repositorio()
     existente = repo.buscar(serie) if editar else None
@@ -116,6 +118,8 @@ def formulario(request, serie=None):
         for campo in ("potencia_nominal", "inversor", "modelo", "fornecedor"):
             if not dados.get(campo):
                 erros[campo] = "Campo obrigatório"
+        if erros and "geral" not in erros:
+            erros["geral"] = "Preencha todos os campos obrigatórios."
         try:
             validar_turbina(dados, repo, numero_serie_atual=serie if editar else None)
         except (ValueError, TypeError) as exc:
@@ -184,6 +188,8 @@ def _pdf_response(content, filename):
 
 
 def excluir(request, serie):
+    if sem_permissao(request):
+        return HttpResponse("403 Forbidden", status=403)
     if request.method == "POST":
         try:
             excluir_turbina(repositorio(), serie)
@@ -194,6 +200,8 @@ def excluir(request, serie):
 
 
 def alterar_status(request, serie):
+    if sem_permissao(request):
+        return HttpResponse("403 Forbidden", status=403)
     if request.method != "POST":
         return HttpResponse(status=405)
     turbina = repositorio().buscar(serie)

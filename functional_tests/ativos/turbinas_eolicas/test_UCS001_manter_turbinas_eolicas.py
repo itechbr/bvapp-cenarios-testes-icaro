@@ -91,7 +91,7 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         self.assertTrue(self.find("data_operacao").is_displayed())
 
         # 2. O ator preenche os campos do formulário com dados válidos:
-        #    - Número de Série: "TUR-EOL-001"
+        #    - Número de Série: "TUR-EOL-NOVA-001"
         #    - Potência Nominal: "2000000" (2 MW)
         #    - Inversor: seleciona "INV-001" (vinculado à Usina Serra do Mel)
         #    - Modelo: seleciona "Vestas V150"
@@ -103,7 +103,7 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         #    - Garantia de Instalação: "12" (meses)
         #    - Data de Entrada em Operação: "01/03/2026"
         #    - Status: mantém o valor padrão "Ativo" [A4][A5][A6][A7][A8][A9]
-        campo_serie.send_keys("TUR-EOL-001")
+        campo_serie.send_keys("TUR-EOL-NOVA-001")
         campo_potencia.send_keys("2000000")
         Select(campo_inversor).select_by_visible_text("INV-001")
         self.assertEqual(campo_usina.get_attribute("value").strip(), "Usina Serra do Mel")
@@ -149,16 +149,16 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         self.assertLessEqual(len(linhas), 10, "A tabela deve exibir no máximo 10 itens por página")
         self.assertTrue(self.find("pagination").is_displayed())
 
-        # 8. O ator informa o filtro de busca desejado (ex.: Número de Série "TUR-EOL-001" ou Modelo "Vestas V150") e clica em "Pesquisar".
+        # 8. O ator informa o filtro de busca desejado (ex.: Número de Série "TUR-EOL-NOVA-001" ou Modelo "Vestas V150") e clica em "Pesquisar".
         campo_pesquisa = self.find("busca")
         campo_pesquisa.clear()
-        campo_pesquisa.send_keys("TUR-EOL-001")
+        campo_pesquisa.send_keys("TUR-EOL-NOVA-001")
         self.find("btn_pesquisar").click()
-        self.wait.until(EC.url_contains("busca=TUR-EOL-001"))
+        self.wait.until(EC.url_contains("busca=TUR-EOL-NOVA-001"))
 
         # 9. O sistema filtra e apresenta na tabela o registro correspondente com os dados cadastrados.
-        linha_turbina = self.browser.find_element(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-001']")
-        self.assertIn("TUR-EOL-001", linha_turbina.text)
+        linha_turbina = self.browser.find_element(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-NOVA-001']")
+        self.assertIn("TUR-EOL-NOVA-001", linha_turbina.text)
         self.assertIn("Vestas V150", linha_turbina.text)
         self.assertIn("Ativo", linha_turbina.text)
 
@@ -169,7 +169,7 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         # 11. O sistema exibe a tela de detalhamento técnico confirmando todos os campos, garantias calculadas e vínculos com o inversor e a usina.
         self.assertIn("Detalhes da Turbina Eólica", self.find("page_heading").text)
         conteudo_detalhes = self.find("detalhes_turbina").text
-        self.assertIn("TUR-EOL-001", conteudo_detalhes)
+        self.assertIn("TUR-EOL-NOVA-001", conteudo_detalhes)
         self.assertIn("2000000", conteudo_detalhes)
         self.assertIn("INV-001", conteudo_detalhes)
         self.assertIn("Usina Serra do Mel", conteudo_detalhes)
@@ -180,14 +180,14 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         # 🟠 [A2] - ATUALIZAR / EDITAR TURBINA EÓLICA
         # ---------------------------------------------------------------
 
-        # 12. O ator executa a consulta [A1] e localiza a turbina "TUR-EOL-001".
+        # 12. O ator executa a consulta [A1] e localiza a turbina "TUR-EOL-NOVA-001".
         self.browser.get(self.url("listagem"))
         campo_pesquisa = self.find("busca")
         campo_pesquisa.clear()
-        campo_pesquisa.send_keys("TUR-EOL-001")
+        campo_pesquisa.send_keys("TUR-EOL-NOVA-001")
         self.find("btn_pesquisar").click()
-        self.wait.until(EC.url_contains("busca=TUR-EOL-001"))
-        linha_turbina = self.browser.find_element(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-001']")
+        self.wait.until(EC.url_contains("busca=TUR-EOL-NOVA-001"))
+        linha_turbina = self.browser.find_element(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-NOVA-001']")
 
         # 13. O ator clica na opção "Editar".
         btn_editar = linha_turbina.find_element(By.CSS_SELECTOR, ".btn-editar, a[title='Editar']")
@@ -196,7 +196,7 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         # 14. O sistema exibe o formulário de edição com os dados atuais da turbina preenchidos e o campo Número de Série protegido contra alteração.
         self.assertIn("Editar Turbina Eólica", self.find("page_heading").text)
         campo_serie_edit = self.find("numero_serie")
-        self.assertEqual(campo_serie_edit.get_attribute("value"), "TUR-EOL-001")
+        self.assertEqual(campo_serie_edit.get_attribute("value"), "TUR-EOL-NOVA-001")
         self.assertTrue(campo_serie_edit.get_attribute("readonly") or campo_serie_edit.get_attribute("disabled"))
 
         campo_potencia_edit = self.find("potencia_nominal")
@@ -219,25 +219,25 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         self.browser.get(self.url("listagem"))
         campo_pesquisa = self.find("busca")
         campo_pesquisa.clear()
-        campo_pesquisa.send_keys("TUR-EOL-001")
+        campo_pesquisa.send_keys("TUR-EOL-NOVA-001")
         self.find("btn_pesquisar").click()
-        self.wait.until(EC.url_contains("busca=TUR-EOL-001"))
-        linha_atualizada = self.browser.find_element(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-001']")
+        self.wait.until(EC.url_contains("busca=TUR-EOL-NOVA-001"))
+        linha_atualizada = self.browser.find_element(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-NOVA-001']")
         self.assertIn("2500000", linha_atualizada.text)
         self.assertIn("Em Manutenção", linha_atualizada.text)
 
         # 🟠 [A3] - EXCLUIR TURBINA EÓLICA
         # ---------------------------------------------------------------
 
-        # 19. O ator executa a consulta [A1], localiza a turbina "TUR-EOL-001" (sem histórico de serviços ou ordens impeditivas vinculadas) e seleciona a opção "Excluir".
-        linha_excluir = self.browser.find_element(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-001']")
+        # 19. O ator executa a consulta [A1], localiza a turbina "TUR-EOL-NOVA-001" (sem histórico de serviços ou ordens impeditivas vinculadas) e seleciona a opção "Excluir".
+        linha_excluir = self.browser.find_element(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-NOVA-001']")
         btn_excluir = linha_excluir.find_element(By.CSS_SELECTOR, ".btn-excluir, button[title='Excluir']")
         btn_excluir.click()
 
-        # 20. O sistema exibe uma janela modal de confirmação contendo o Número de Série "TUR-EOL-001" e a pergunta se deseja confirmar a exclusão.
+        # 20. O sistema exibe uma janela modal de confirmação contendo o Número de Série "TUR-EOL-NOVA-001" e a pergunta se deseja confirmar a exclusão.
         modal = self.find("modal_confirmacao_exclusao")
         self.assertTrue(modal.is_displayed())
-        self.assertIn("TUR-EOL-001", modal.text)
+        self.assertIn("TUR-EOL-NOVA-001", modal.text)
         self.assertIn("confirmar a exclusão", modal.text.lower())
 
         # 21. O ator clica em "Confirmar Exclusão" [A12][A13].
@@ -248,9 +248,9 @@ class ManterTurbinasEolicasTest(BaseFunctionalTest):
         msg_exclusao = self.wait.until(EC.visibility_of_element_located(("css selector", ".alert-success, #mensagem-sucesso")))
         self.assertIn("Turbina eólica removida com sucesso", msg_exclusao.text)
 
-        # 23. O ator acessa a listagem e confirma que a turbina "TUR-EOL-001" não é mais exibida.
+        # 23. O ator acessa a listagem e confirma que a turbina "TUR-EOL-NOVA-001" não é mais exibida.
         self.browser.get(self.url("listagem"))
-        linhas_restantes = self.browser.find_elements(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-001']")
+        linhas_restantes = self.browser.find_elements(By.CSS_SELECTOR, "tr[data-serie='TUR-EOL-NOVA-001']")
         self.assertEqual(len(linhas_restantes), 0, "A turbina excluída não deve mais constar na listagem")
 
     def test_a4_tentativa_inclusao_campos_obrigatorios_em_branco(self):

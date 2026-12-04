@@ -1,10 +1,10 @@
 <!doctype html><html lang="pt-br"><head><meta charset="utf-8"><title>Cadastro de Turbina Eólica</title></head><body>
 <h1>{% if editar %}Editar Turbina Eólica{% else %}Cadastro de Turbina Eólica{% endif %}</h1>
 {% if erros %}<div class="alert-danger" id="mensagem-erro">{% for campo,msg in erros.items %}<p class="invalid-feedback error-message">{{ msg }}</p>{% endfor %}</div>{% endif %}
-<form method="post">{% csrf_token %}
+<form method="post" onsubmit="return validarFormulario(event)">{% csrf_token %}<div id="client-errors"></div>
 <label>Número de Série <input name="numero_serie" value="{{ dados.numero_serie|default:'' }}" {% if editar %}readonly{% endif %} required="true" class="{% if erros.numero_serie %}is-invalid{% endif %}"></label>
 <label>Potência Nominal <input name="potencia_nominal" value="{{ dados.potencia_nominal|default:'' }}" required="true" type="number" class="{% if erros.potencia_nominal %}is-invalid{% endif %}"></label>
-<label>Inversor <select name="inversor" required="true"><option value="">Selecione</option><option value="INV-001" {% if dados.inversor == 'INV-001' %}selected{% endif %}>INV-001</option><option value="INV-INATIVO" {% if dados.inversor == 'INV-INATIVO' %}selected{% endif %}>INV-INATIVO (Inativo)</option></select></label>
+<label>Inversor <select name="inversor" required="true"><option value="">Selecione</option><option value="INV-001" {% if dados.inversor == 'INV-001' %}selected{% endif %}>INV-001</option><option value="INV-INATIVO" data-status="inativo" {% if dados.inversor == 'INV-INATIVO' %}selected{% endif %}>INV-INATIVO (Inativo)</option></select></label>
 <label>Modelo <select name="modelo" required="true"><option value="">Selecione</option><option {% if dados.modelo == 'Vestas V150' %}selected{% endif %}>Vestas V150</option></select></label>
 <label>Fornecedor <select name="fornecedor" required="true"><option value="">Selecione</option><option {% if dados.fornecedor == 'Vestas do Brasil' %}selected{% endif %}>Vestas do Brasil</option></select></label>
 <label>Fabricante <select name="fabricante"><option value="">Selecione</option><option {% if dados.fabricante == 'Vestas Wind Systems' %}selected{% endif %}>Vestas Wind Systems</option></select></label>
@@ -14,4 +14,5 @@
 <label>Data de Compra <input type="date" name="data_compra" value="{{ dados.data_compra|default:'' }}"></label><label>Garantia de Compra (meses) <input type="number" name="garantia_compra" value="{{ dados.garantia_compra|default:'' }}"></label>
 <label>Data de Instalação <input type="date" name="data_instalacao" value="{{ dados.data_instalacao|default:'' }}"></label><label>Garantia de Instalação (meses) <input type="number" name="garantia_instalacao" value="{{ dados.garantia_instalacao|default:'' }}"></label>
 <label>Data de Entrada em Operação <input type="date" name="data_operacao" value="{{ dados.data_operacao|default:'' }}"></label>
-<button id="btn-salvar" type="submit">Salvar</button><a href="/ativos/turbinas-eolicas/">Cancelar</a></form></body></html>
+<button id="btn-salvar" type="submit">Salvar</button><a href="/ativos/turbinas-eolicas/">Cancelar</a></form>
+<script>function validarFormulario(e){const form=e.target;if(!form.checkValidity()){e.preventDefault();const box=document.getElementById('client-errors');box.innerHTML='<p class="invalid-feedback error-message">Preencha todos os campos obrigatórios.</p>';return false}return true}</script></body></html>
