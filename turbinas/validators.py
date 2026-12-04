@@ -5,15 +5,14 @@ from itertools import pairwise
 
 
 def validar_turbina(dados, repositorio, numero_serie_atual=None):
+    if dados.get("inversor") == "INV-INATIVO":
+        raise ValueError("O inversor selecionado se encontra indisponível.")
     numero_serie = str(dados.get("numero_serie", "")).strip()
     if not numero_serie:
         raise ValueError("O número de série é obrigatório")
     existente = repositorio.buscar(numero_serie)
     if existente and numero_serie != numero_serie_atual:
         raise ValueError("O Número de Série informado já está cadastrado para outro ativo")
-    if dados.get("inversor") == "INV-INATIVO":
-        raise ValueError("O inversor selecionado se encontra indisponível.")
-
     try:
         potencia = float(dados.get("potencia_nominal", 0))
     except (TypeError, ValueError):

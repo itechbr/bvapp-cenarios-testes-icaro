@@ -123,7 +123,7 @@ def formulario(request, serie=None):
         try:
             validar_turbina(dados, repo, numero_serie_atual=serie if editar else None)
         except (ValueError, TypeError) as exc:
-            erros.setdefault("geral", str(exc))
+            erros["geral"] = str(exc)
         if not erros:
             if editar:
                 atualizar_turbina(repo, serie, dados)
