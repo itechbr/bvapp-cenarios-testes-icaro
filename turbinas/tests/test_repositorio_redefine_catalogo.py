@@ -1,9 +1,9 @@
-"""Testa o reset do catálogo inicial. Autor: Ícaro Pontes."""
+"""Testa a restauração do catálogo inicial. Exemplo: remove TUR-X-001 e repõe os 25 registros de demonstração. Autor: Ícaro Pontes."""
 
-from turbinas.tests.support import RepositoryTestBase
+from turbinas.tests.apoio import BaseTesteRepositorio
 
 
-class RepositoryResetsCatalogTest(RepositoryTestBase):
+class TesteRepositorioRedefineCatalogo(BaseTesteRepositorio):
     def test_reset_restaura_catalogo_inicial(self):
         self.repository.criar({"numero_serie": "TUR-X-001"})
         turbinas = self.repository.resetar()

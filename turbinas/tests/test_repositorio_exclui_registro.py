@@ -1,9 +1,9 @@
-"""Testa exclusão e retorno de existência. Autor: Ícaro Pontes."""
+"""Testa exclusão e informa se o registro existia. Exemplo: a primeira exclusão retorna verdadeiro e a segunda, falso. Autor: Ícaro Pontes."""
 
-from turbinas.tests.support import RepositoryTestBase
+from turbinas.tests.apoio import BaseTesteRepositorio
 
 
-class RepositoryDeletesRecordTest(RepositoryTestBase):
+class TesteRepositorioExcluiRegistro(BaseTesteRepositorio):
     def test_exclui_registro_e_retorna_se_foi_encontrado(self):
         self.repository.criar({"numero_serie": "TUR-X-001"})
         self.assertTrue(self.repository.excluir("TUR-X-001"))

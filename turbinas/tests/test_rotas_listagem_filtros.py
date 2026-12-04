@@ -1,9 +1,9 @@
-"""Testa listagem e filtros combinados. Autor: Ícaro Pontes."""
+"""Testa listagem e aplicação conjunta dos filtros. Exemplo: fabricante Vestas e potência mínima exibem TUR-EOL-004, mas não TUR-EOL-001. Autor: Ícaro Pontes."""
 
-from turbinas.tests.support import RouteTestBase
+from turbinas.tests.apoio import BaseTesteRotas
 
 
-class ListingAndFiltersRouteTest(RouteTestBase):
+class TesteRotasListagemFiltros(BaseTesteRotas):
     def test_listagem_renderiza_catalogo_e_filtros_combinados(self):
         resposta = self.client.get("/ativos/turbinas-eolicas/", {
             "fabricante": "Vestas", "potencia_min": "2200000",

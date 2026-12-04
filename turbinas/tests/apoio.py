@@ -1,4 +1,4 @@
-"""Fixtures compartilhadas pelos arquivos de teste. Autor: Ícaro Pontes."""
+"""Fixtures compartilhadas pelos testes unitários. Autor: Ícaro Pontes."""
 
 import tempfile
 from pathlib import Path
@@ -8,7 +8,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from turbinas.repository import TurbinaRepository
 
 
-class RepositoryTestBase(SimpleTestCase):
+class BaseTesteRepositorio(SimpleTestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)
@@ -16,7 +16,7 @@ class RepositoryTestBase(SimpleTestCase):
         self.repository = TurbinaRepository(self.path)
 
 
-class BusinessTestBase(RepositoryTestBase):
+class BaseTesteRegraNegocio(BaseTesteRepositorio):
     def setUp(self):
         super().setUp()
         self.turbina_valida = {
@@ -32,7 +32,7 @@ class BusinessTestBase(RepositoryTestBase):
         }
 
 
-class RouteTestBase(TestCase):
+class BaseTesteRotas(TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)

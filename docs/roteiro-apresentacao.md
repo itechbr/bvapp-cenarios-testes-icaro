@@ -23,9 +23,9 @@
 
 **Fale:**
 
-> “Os 18 testes unitários estão separados: cada arquivo contém um caso. As fixtures compartilhadas ficam em `support.py`. Essa organização permite localizar e executar um comportamento específico sem misturar vários casos no mesmo arquivo.”
+> “Os 18 testes unitários estão separados: cada arquivo contém um caso e tem nome em português. As fixtures compartilhadas ficam em `apoio.py`. Essa organização permite localizar e executar um comportamento específico sem misturar vários casos no mesmo arquivo.”
 
-**Mostre:** alguns arquivos de `turbinas/tests/`, como `test_repository_creates_and_finds.py` e `test_business_dynamic_serial_uniqueness.py`, depois execute todos os unitários:
+**Mostre:** alguns arquivos de `turbinas/tests/`, como `test_repositorio_cria_busca.py` e `test_unicidade_dinamica_numero_serie.py`, depois execute todos os unitários:
 
 ```powershell
 uv run python manage.py test turbinas -v 2
@@ -36,7 +36,7 @@ uv run python manage.py test turbinas -v 2
 Para executar somente um arquivo/caso:
 
 ```powershell
-uv run python manage.py test turbinas.tests.test_business_dynamic_serial_uniqueness -v 2
+uv run python manage.py test turbinas.tests.test_unicidade_dinamica_numero_serie -v 2
 ```
 
 ## 1:35–3:10 — Testes funcionais UCS001

@@ -1,10 +1,10 @@
-"""Testa persistência dos campos após edição. Autor: Ícaro Pontes."""
+"""Testa a persistência de campos após edição. Exemplo: salva potência de 2.500.000 W e mantém a série. Autor: Ícaro Pontes."""
 
 from turbinas.services import atualizar_turbina
-from turbinas.tests.support import BusinessTestBase
+from turbinas.tests.apoio import BaseTesteRegraNegocio
 
 
-class EditPersistsFieldsTest(BusinessTestBase):
+class TesteEdicaoPersisteCampos(BaseTesteRegraNegocio):
     def test_edicao_preserva_identificador_e_persiste_campos_alterados(self):
         self.repository.criar(self.turbina_valida)
         resultado = atualizar_turbina(

@@ -1,9 +1,9 @@
-"""Testa assinatura PDF e isolamento da ficha individual. Autor: Ícaro Pontes."""
+"""Testa PDFs coletivo e individual e o isolamento da ficha. Exemplo: a ficha de TUR-EOL-001 não contém TUR-EOL-HIST-002. Autor: Ícaro Pontes."""
 
-from turbinas.tests.support import RouteTestBase
+from turbinas.tests.apoio import BaseTesteRotas
 
 
-class PdfExportsRouteTest(RouteTestBase):
+class TesteRotasExportacaoPDF(BaseTesteRotas):
     def test_pdf_coletivo_e_individual_tem_assinatura_pdf_e_isola_ativo(self):
         coletivo = self.client.get("/ativos/turbinas-eolicas/exportar/pdf/")
         individual = self.client.get("/ativos/turbinas-eolicas/TUR-EOL-001/exportar/pdf/")

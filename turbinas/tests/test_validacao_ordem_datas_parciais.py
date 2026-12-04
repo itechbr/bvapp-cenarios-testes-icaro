@@ -1,10 +1,10 @@
-"""Testa cronologia com datas intermediárias ausentes. Autor: Ícaro Pontes."""
+"""Testa a ordem cronológica quando falta uma data intermediária. Exemplo: rejeita operação antes da compra sem data de instalação. Autor: Ícaro Pontes."""
 
 from turbinas.services import validar_turbina
-from turbinas.tests.support import BusinessTestBase
+from turbinas.tests.apoio import BaseTesteRegraNegocio
 
 
-class PartialDateOrderValidationTest(BusinessTestBase):
+class TesteValidacaoOrdemDatasParciais(BaseTesteRegraNegocio):
     def test_validacao_compara_datas_presentes_mesmo_quando_instalacao_foi_omitida(self):
         dados = {
             **self.turbina_valida,

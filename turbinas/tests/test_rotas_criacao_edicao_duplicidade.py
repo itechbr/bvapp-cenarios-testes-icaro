@@ -1,9 +1,9 @@
-"""Testa criação, duplicidade e edição pela camada HTTP. Autor: Ícaro Pontes."""
+"""Testa inclusão, rejeição de duplicidade e edição pelas rotas. Exemplo: cria TUR-UNIT-900, rejeita repeti-la e salva nova potência. Autor: Ícaro Pontes."""
 
-from turbinas.tests.support import RouteTestBase
+from turbinas.tests.apoio import BaseTesteRotas
 
 
-class CreateEditAndDuplicateRouteTest(RouteTestBase):
+class TesteRotasCriacaoEdicaoDuplicidade(BaseTesteRotas):
     def test_criacao_e_edicao_persistem_e_serie_duplicada_e_rejeitada(self):
         url_nova = "/ativos/turbinas-eolicas/nova/"
         dados = {

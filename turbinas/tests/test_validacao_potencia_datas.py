@@ -1,10 +1,10 @@
-"""Testa potência positiva e cronologia entre datas. Autor: Ícaro Pontes."""
+"""Testa potência positiva e cronologia entre datas. Exemplo: rejeita potência zero e operação anterior à instalação. Autor: Ícaro Pontes."""
 
 from turbinas.services import validar_turbina
-from turbinas.tests.support import BusinessTestBase
+from turbinas.tests.apoio import BaseTesteRegraNegocio
 
 
-class PowerAndDatesValidationTest(BusinessTestBase):
+class TesteValidacaoPotenciaEDatas(BaseTesteRegraNegocio):
     def test_validacao_rejeita_potencia_nao_positiva_e_datas_inconsistentes(self):
         with self.assertRaisesMessage(ValueError, "potência"):
             validar_turbina({**self.turbina_valida, "potencia_nominal": "0"}, self.repository)

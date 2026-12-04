@@ -1,11 +1,11 @@
-"""Testa a carga inicial do repositório. Autor: Ícaro Pontes."""
+"""Testa a criação do catálogo inicial quando o JSON ainda não existe. Exemplo: gera 25 registros incluindo TUR-EOL-001. Autor: Ícaro Pontes."""
 
 import json
 
-from turbinas.tests.support import RepositoryTestBase
+from turbinas.tests.apoio import BaseTesteRepositorio
 
 
-class RepositoryInitializesCatalogTest(RepositoryTestBase):
+class TesteRepositorioInicializaCatalogo(BaseTesteRepositorio):
     def test_inicializa_arquivo_com_catalogo_padrao_quando_ausente(self):
         turbinas = self.repository.listar()
         self.assertEqual(len(turbinas), 25)
