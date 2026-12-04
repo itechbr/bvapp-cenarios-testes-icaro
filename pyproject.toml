@@ -1,0 +1,17 @@
+[project]
+name = "bvapp-turbinas-eolicas"
+version = "0.2.0"
+description = "Automacao de testes funcionais (Selenium), testes unitarios e aplicacao Django + JSON do modulo Turbinas Eolicas (BVapp - VVTS)."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Icaro Pontes", email = "icaropontesbr@gmail.com" },
+]
+dependencies = [
+    "django>=5.2,<6.0",
+    "faker>=30.0.0",
+    "selenium>=4.25.0",
+]
+
+[dependency-groups]
+dev = []
