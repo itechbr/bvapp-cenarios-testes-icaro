@@ -8,7 +8,7 @@ Projeto acadêmico da disciplina **Verificação, Validação e Teste de Softwar
 - **JSON** persiste os registros em `data/turbinas.json`. O caminho pode ser alterado com `TURBINAS_DATA_FILE`.
 - `turbinas/repository.py` contém a leitura e gravação; `services.py` e `validators.py` concentram as regras do domínio; `reports.py` gera CSV e PDF; os templates HTML ficam em `turbinas/templates/turbinas/`.
 - A aplicação não usa banco SQL para os dados de turbinas. O SQLite em memória configurado no Django serve apenas ao harness de testes.
-- `functional_tests/` contém os cenários Selenium. `turbinas/tests.py` contém testes unitários e de rotas.
+- `functional_tests/` contém os cenários Selenium. `turbinas/tests/` contém os testes unitários e de rotas, com um caso de teste por arquivo; `support.py` mantém fixtures compartilhadas.
 
 ## Cenários automatizados
 

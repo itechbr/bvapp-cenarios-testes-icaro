@@ -1,0 +1,14 @@
+"""Testa a carga inicial do repositório. Autor: Ícaro Pontes."""
+
+import json
+
+from turbinas.tests.support import RepositoryTestBase
+
+
+class RepositoryInitializesCatalogTest(RepositoryTestBase):
+    def test_inicializa_arquivo_com_catalogo_padrao_quando_ausente(self):
+        turbinas = self.repository.listar()
+        self.assertEqual(len(turbinas), 25)
+        self.assertEqual(turbinas[0]["numero_serie"], "TUR-EOL-001")
+        self.assertTrue(self.path.exists())
+        self.assertEqual(json.loads(self.path.read_text(encoding="utf-8"))[0], turbinas[0])

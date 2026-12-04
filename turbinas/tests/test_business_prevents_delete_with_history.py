@@ -1,0 +1,12 @@
+"""Testa bloqueio de exclusão com histórico. Autor: Ícaro Pontes."""
+
+from turbinas.services import excluir_turbina
+from turbinas.tests.support import BusinessTestBase
+
+
+class DeleteWithHistoryGuardTest(BusinessTestBase):
+    def test_exclusao_e_bloqueada_quando_ha_historico(self):
+        self.repository.criar({**self.turbina_valida, "has_historico": True})
+        with self.assertRaisesMessage(ValueError, "histórico"):
+            excluir_turbina(self.repository, "TUR-NOVA-100")
+        self.assertIsNotNone(self.repository.buscar("TUR-NOVA-100"))
