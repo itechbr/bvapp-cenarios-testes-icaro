@@ -1,4 +1,5 @@
-"""Testa listagem e aplicação conjunta dos filtros. Exemplo: fabricante Vestas e potência mínima exibem TUR-EOL-004, mas não TUR-EOL-001. Autor: Ícaro Pontes."""
+"""Testa listagem e aplicação conjunta dos filtros.
+ Exemplo: fabricante Vestas e potência mínima exibem TUR-EOL-004, mas não TUR-EOL-001."""
 
 from turbinas.tests.apoio import BaseTesteRotas
 

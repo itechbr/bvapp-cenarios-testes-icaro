@@ -1,4 +1,5 @@
-"""Testa a persistência de campos após edição. Exemplo: salva potência de 2.500.000 W e mantém a série. Autor: Ícaro Pontes."""
+"""Testa a persistência de campos após edição. 
+Exemplo: salva potência de 2.500.000 W e mantém a série."""
 
 from turbinas.services import atualizar_turbina
 from turbinas.tests.apoio import BaseTesteRegraNegocio

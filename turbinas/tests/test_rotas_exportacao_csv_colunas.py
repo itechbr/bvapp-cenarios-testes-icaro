@@ -1,4 +1,5 @@
-"""Testa as 13 colunas e o filtro da exportação CSV. Exemplo: com potência mínima de 2.200.000 W, inclui TUR-EOL-004 e exclui TUR-EOL-001. Autor: Ícaro Pontes."""
+"""Testa as 13 colunas e o filtro da exportação CSV.
+ Exemplo: com potência mínima de 2.200.000 W, inclui TUR-EOL-004 e exclui TUR-EOL-001."""
 
 from turbinas.tests.apoio import BaseTesteRotas
 

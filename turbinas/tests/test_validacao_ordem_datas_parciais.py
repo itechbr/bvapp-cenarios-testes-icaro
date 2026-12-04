@@ -1,4 +1,5 @@
-"""Testa a ordem cronológica quando falta uma data intermediária. Exemplo: rejeita operação antes da compra sem data de instalação. Autor: Ícaro Pontes."""
+"""Testa a ordem cronológica quando falta uma data intermediária. 
+Exemplo: rejeita operação antes da compra sem data de instalação."""
 
 from turbinas.services import validar_turbina
 from turbinas.tests.apoio import BaseTesteRegraNegocio

@@ -1,4 +1,5 @@
-"""Testa a rejeição de número de série duplicado. Exemplo: não grava duas vezes TUR-X-001. Autor: Ícaro Pontes."""
+"""Testa a rejeição de número de série duplicado.
+ Exemplo: não grava duas vezes TUR-X-001."""
 
 from turbinas.tests.apoio import BaseTesteRepositorio
 

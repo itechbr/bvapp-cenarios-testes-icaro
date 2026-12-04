@@ -1,4 +1,5 @@
-"""Testa o bloqueio de exportação para usuário sem permissão. Exemplo: o pedido do CSV retorna HTTP 403. Autor: Ícaro Pontes."""
+"""Testa o bloqueio de exportação para usuário sem permissão.
+ Exemplo: o pedido do CSV retorna HTTP 403."""
 
 from turbinas.tests.apoio import BaseTesteRotas
 

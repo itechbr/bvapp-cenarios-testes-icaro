@@ -1,4 +1,5 @@
-"""Testa bloqueio de exclusão com histórico. Exemplo: conserva a turbina quando há manutenção vinculada. Autor: Ícaro Pontes."""
+"""Testa bloqueio de exclusão com histórico.
+ Exemplo: conserva a turbina quando há manutenção vinculada."""
 
 from turbinas.services import excluir_turbina
 from turbinas.tests.apoio import BaseTesteRegraNegocio

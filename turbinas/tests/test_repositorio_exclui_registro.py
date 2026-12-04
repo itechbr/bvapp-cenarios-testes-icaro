@@ -1,4 +1,5 @@
-"""Testa exclusão e informa se o registro existia. Exemplo: a primeira exclusão retorna verdadeiro e a segunda, falso. Autor: Ícaro Pontes."""
+"""Testa exclusão e informa se o registro existia. 
+Exemplo: a primeira exclusão retorna verdadeiro e a segunda, falso."""
 
 from turbinas.tests.apoio import BaseTesteRepositorio
 

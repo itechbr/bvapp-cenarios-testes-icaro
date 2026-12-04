@@ -1,4 +1,5 @@
-"""Testa inclusão, rejeição de duplicidade e edição pelas rotas. Exemplo: cria TUR-UNIT-900, rejeita repeti-la e salva nova potência. Autor: Ícaro Pontes."""
+"""Testa inclusão, rejeição de duplicidade e edição pelas rotas.
+ Exemplo: cria TUR-UNIT-900, rejeita repeti-la e salva nova potência."""
 
 from turbinas.tests.apoio import BaseTesteRotas
 

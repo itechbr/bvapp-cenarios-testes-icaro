@@ -1,4 +1,5 @@
-"""Testa criação e busca por número de série. Exemplo: cria TUR-X-001 e recupera esse registro. Autor: Ícaro Pontes."""
+"""Testa criação e busca por número de série. 
+Exemplo: cria TUR-X-001 e recupera esse registro."""
 
 import json
 

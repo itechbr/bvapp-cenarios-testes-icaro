@@ -1,4 +1,5 @@
-"""Testa a criação do catálogo inicial quando o JSON ainda não existe. Exemplo: gera 25 registros incluindo TUR-EOL-001. Autor: Ícaro Pontes."""
+"""Testa a criação do catálogo inicial quando o JSON ainda não existe.
+ Exemplo: gera 25 registros incluindo TUR-EOL-001."""
 
 import json
 

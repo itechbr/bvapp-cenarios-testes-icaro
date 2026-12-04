@@ -1,4 +1,5 @@
-"""Testa a atualização sem trocar o identificador do registro. Exemplo: altera a potência de TUR-X-001 mantendo sua série. Autor: Ícaro Pontes."""
+"""Testa a atualização sem trocar o identificador do registro. 
+Exemplo: altera a potência de TUR-X-001 mantendo sua série."""
 
 from turbinas.tests.apoio import BaseTesteRepositorio
 

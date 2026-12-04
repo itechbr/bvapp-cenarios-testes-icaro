@@ -1,4 +1,5 @@
-"""Testa PDFs coletivo e individual e o isolamento da ficha. Exemplo: a ficha de TUR-EOL-001 não contém TUR-EOL-HIST-002. Autor: Ícaro Pontes."""
+"""Testa PDFs coletivo e individual e o isolamento da ficha.
+ Exemplo: a ficha de TUR-EOL-001 não contém TUR-EOL-HIST-002."""
 
 from turbinas.tests.apoio import BaseTesteRotas
 

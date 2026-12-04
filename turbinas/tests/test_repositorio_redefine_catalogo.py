@@ -1,4 +1,5 @@
-"""Testa a restauração do catálogo inicial. Exemplo: remove TUR-X-001 e repõe os 25 registros de demonstração. Autor: Ícaro Pontes."""
+"""Testa a restauração do catálogo inicial.
+ Exemplo: remove TUR-X-001 e repõe os 25 registros de demonstração."""
 
 from turbinas.tests.apoio import BaseTesteRepositorio
 

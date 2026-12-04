@@ -1,4 +1,5 @@
-"""Testa a leitura de registros JSON existentes sem alterá-los. Exemplo: devolve TUR-X-001 com potência 1.500.000 W. Autor: Ícaro Pontes."""
+"""Testa a leitura de registros JSON existentes sem alterá-los. 
+Exemplo: devolve TUR-X-001 com potência 1.500.000 W."""
 
 import json
 

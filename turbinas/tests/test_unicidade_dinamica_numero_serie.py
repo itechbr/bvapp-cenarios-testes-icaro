@@ -1,4 +1,5 @@
-"""Testa unicidade dinâmica consultando o JSON. Exemplo: rejeita TUR-CUSTOM-777 já cadastrado. Autor: Ícaro Pontes."""
+"""Testa unicidade dinâmica consultando o JSON.
+ Exemplo: rejeita TUR-CUSTOM-777 já cadastrado."""
 
 from turbinas.services import validar_turbina
 from turbinas.tests.apoio import BaseTesteRegraNegocio
