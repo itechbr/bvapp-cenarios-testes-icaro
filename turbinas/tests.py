@@ -7,6 +7,11 @@ from pathlib import Path
 from django.test import SimpleTestCase
 
 from turbinas.repository import TurbinaRepository
+from turbinas.services import (
+    atualizar_turbina,
+    excluir_turbina,
+    validar_turbina,
+)
 
 
 class TurbinaRepositoryTests(SimpleTestCase):
@@ -69,3 +74,62 @@ class TurbinaRepositoryTests(SimpleTestCase):
         self.assertEqual(len(turbinas), 25)
         self.assertIsNone(self.repository.buscar("TUR-X-001"))
         self.assertEqual(self.repository.buscar("TUR-EOL-001")["status"], "Ativo")
+
+
+class RegrasDeNegocioTests(SimpleTestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp_dir.cleanup)
+        self.repository = TurbinaRepository(Path(self.temp_dir.name) / "turbinas.json")
+        self.turbina_valida = {
+            "numero_serie": "TUR-NOVA-100",
+            "potencia_nominal": "2000000",
+            "data_compra": "2026-01-10",
+            "garantia_compra": "24",
+            "data_instalacao": "2026-02-15",
+            "garantia_instalacao": "12",
+            "data_operacao": "2026-03-01",
+            "status": "Ativo",
+            "has_historico": False,
+        }
+
+    def test_unicidade_verifica_todos_os_registros_persistidos(self):
+        self.repository.criar({**self.turbina_valida, "numero_serie": "TUR-CUSTOM-777"})
+
+        with self.assertRaisesMessage(ValueError, "número de série"):
+            validar_turbina(
+                {**self.turbina_valida, "numero_serie": "TUR-CUSTOM-777"},
+                self.repository,
+            )
+
+    def test_edicao_preserva_identificador_e_persiste_campos_alterados(self):
+        self.repository.criar(self.turbina_valida)
+
+        resultado = atualizar_turbina(
+            self.repository, "TUR-NOVA-100", {"potencia_nominal": "2500000", "status": "Em Manutenção"}
+        )
+
+        self.assertEqual(resultado["numero_serie"], "TUR-NOVA-100")
+        self.assertEqual(self.repository.buscar("TUR-NOVA-100")["potencia_nominal"], "2500000")
+        self.assertEqual(self.repository.buscar("TUR-NOVA-100")["status"], "Em Manutenção")
+
+    def test_exclusao_e_bloqueada_quando_ha_historico(self):
+        self.repository.criar({**self.turbina_valida, "has_historico": True})
+
+        with self.assertRaisesMessage(ValueError, "histórico"):
+            excluir_turbina(self.repository, "TUR-NOVA-100")
+
+        self.assertIsNotNone(self.repository.buscar("TUR-NOVA-100"))
+
+    def test_validacao_rejeita_potencia_nao_positiva_e_datas_inconsistentes(self):
+        with self.assertRaisesMessage(ValueError, "potência"):
+            validar_turbina({**self.turbina_valida, "potencia_nominal": "0"}, self.repository)
+
+        with self.assertRaisesMessage(ValueError, "cronológica"):
+            validar_turbina(
+                {**self.turbina_valida, "data_operacao": "2026-01-01"}, self.repository
+            )
+
+    def test_validacao_exige_data_e_garantia_em_par(self):
+        with self.assertRaisesMessage(ValueError, "garantia"):
+            validar_turbina({**self.turbina_valida, "garantia_compra": ""}, self.repository)
