@@ -1,6 +1,9 @@
 '''
 UCS002 — Exportar consulta de turbinas eólicas
 
+Autor: Ícaro Pontes
+Disciplina: Verificação, Validação e Teste de Software (VVTS)
+
 Objetivo: Permitir a exportação em lote dos dados de turbinas eólicas resultantes de uma consulta filtrada para arquivos nos formatos CSV e PDF, assegurando a extração integral de todos os registros que atendam aos filtros aplicados, independentemente da página exibida em tela.
 
 Requisitos:
@@ -8,26 +11,17 @@ Requisitos:
 - FEATURE-2.1.2.2: Consulta de turbinas eólicas (CA-2.1.2.2.04, CA-2.1.2.2.07)
 
 Ator:
-- Usuário autenticado com permissão de consulta e exportação de ativos.
+- Administrador do Sistema (usuário autenticado com permissão de consulta e exportação de ativos).
 '''
 
 import csv
 import io
-import os
 import unittest
-import urllib.parse
-import urllib.request
 
-try:
-    from django.contrib.staticfiles.testing import StaticLiveServerTestCase
-    BaseTestCase = StaticLiveServerTestCase
-except ImportError:
-    BaseTestCase = unittest.TestCase
-
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import Select, WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import Select
+
+from functional_tests.base import BaseFunctionalTest, LOCATORS
 
 
 COLUNAS_OBRIGATORIAS_CSV = [
@@ -47,36 +41,7 @@ COLUNAS_OBRIGATORIAS_CSV = [
 ]
 
 
-class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
-
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        if not hasattr(cls, 'live_server_url'):
-            cls.live_server_url = os.environ.get('LIVE_SERVER_URL', 'http://localhost:8000')
-
-    def setUp(self):
-        options = webdriver.ChromeOptions()
-        if os.environ.get('HEADLESS', '0') == '1':
-            options.add_argument('--headless=new')
-        options.add_argument('--no-sandbox')
-        options.add_argument('--disable-dev-shm-usage')
-        self.browser = webdriver.Chrome(options=options)
-        self.browser.implicitly_wait(3)
-        self.addCleanup(self.browser.quit)
-        try:
-            urllib.request.urlopen(f"{self.live_server_url}/reset/", timeout=2)
-        except Exception:
-            pass
-
-    def _baixar_com_sessao_browser(self, url):
-        """Executa requisição HTTP autenticada reaproveitando os cookies da sessão atual do Selenium."""
-        cookies = self.browser.get_cookies()
-        cookie_header = "; ".join(f"{c['name']}={c['value']}" for c in cookies)
-        req = urllib.request.Request(url)
-        if cookie_header:
-            req.add_header("Cookie", cookie_header)
-        return urllib.request.urlopen(req, timeout=5)
+class ExportarConsultaTurbinasEolicasTest(BaseFunctionalTest):
 
     # ===========================================================
     # 🟢 [FP] - FLUXO PRINCIPAL: EXPORTAÇÃO COLETIVA EM FORMATO CSV
@@ -85,28 +50,27 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
     def test_fp_exportacao_csv(self):
         # 1. O ator acessa a tela de consulta de "Turbinas Eólicas" do BVapp.
         #    A tela exibe a listagem de turbinas eólicas com paginação padrão de 10 registros por página.
-        self.browser.get(f"{self.live_server_url}/ativos/turbinas-eolicas/")
-        self.assertIn("Turbinas Eólicas", self.browser.find_element(By.TAG_NAME, "h1").text)
+        self.browser.get(self.url("listagem"))
+        self.assertIn("Turbinas Eólicas", self.find("page_heading").text)
 
-        tabela = self.browser.find_element(By.ID, "tabela-turbinas")
-        linhas = tabela.find_elements(By.CSS_SELECTOR, "tbody tr")
+        self.find("tabela_turbinas")
+        linhas = self.finds("linhas_tabela")
         self.assertLessEqual(len(linhas), 10, "A listagem deve exibir no máximo 10 registros por página")
-        self.assertTrue(self.browser.find_element(By.CLASS_NAME, "pagination").is_displayed())
+        self.assertTrue(self.find("pagination").is_displayed())
 
         # 2. O ator aplica um filtro na consulta (ex.: Status = "Ativo" e Usina = "Serra do Mel"),
         #    retornando um total de 25 turbinas distribuídas em 3 páginas.
-        Select(self.browser.find_element(By.NAME, "status")).select_by_visible_text("Ativo")
-        Select(self.browser.find_element(By.NAME, "usina")).select_by_visible_text("Usina Serra do Mel")
+        Select(self.find("status")).select_by_visible_text("Ativo")
+        Select(self.find("usina")).select_by_visible_text("Usina Serra do Mel")
 
-        btn_pesquisar = self.browser.find_element(By.ID, "btn-pesquisar")
-        btn_pesquisar.click()
-        WebDriverWait(self.browser, 5).until(EC.url_contains("status=Ativo"))
+        self.find("btn_pesquisar").click()
+        self.wait.until(EC.url_contains("status=Ativo"))
 
-        linhas_paginadas = self.browser.find_elements(By.CSS_SELECTOR, "#tabela-turbinas tbody tr")
+        linhas_paginadas = self.finds("linhas_tabela")
         self.assertEqual(len(linhas_paginadas), 10, "A página 1 deve continuar limitada a 10 itens")
 
         # 3. O ator aciona a opção "Exportar" e seleciona o formato "CSV". [A1][A2][A3][A4][A5]
-        btn_csv = self.browser.find_element(By.ID, "btn-exportar-csv")
+        btn_csv = self.find("btn_exportar_csv")
         self.assertTrue(btn_csv.is_displayed(), "Botão de exportar CSV deve estar visível")
         href_csv = btn_csv.get_attribute("href")
         self.assertIsNotNone(href_csv)
@@ -116,7 +80,7 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
         #    e gera o arquivo CSV contendo todas as 13 colunas estruturais obrigatórias [RN1].
         # 5. O sistema inicia automaticamente o download do arquivo CSV nomeado no padrão institucional
         #    e exibe notificação de que o relatório foi gerado com sucesso.
-        resposta = self._baixar_com_sessao_browser(href_csv)
+        resposta = self.baixar_com_sessao_browser(href_csv)
         content_type = resposta.headers.get("Content-Type", "")
         content_disposition = resposta.headers.get("Content-Disposition", "")
         conteudo_csv = resposta.read().decode("utf-8-sig")
@@ -133,14 +97,14 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
         self.assertEqual(
             cabecalho,
             COLUNAS_OBRIGATORIAS_CSV,
-            "O CSV deve conter exatamente as 13 colunas obrigatórias na ordem especificada"
+            "O CSV deve conter exatamente as 13 colunas obrigatórias na ordem especificada",
         )
 
         registros_exportados = leitor[1:]
         self.assertEqual(
             len(registros_exportados),
             25,
-            "O CSV deve extrair todos os 25 registros filtrados, ignorando a paginação de 10 por página"
+            "O CSV deve extrair todos os 25 registros filtrados, ignorando a paginação de 10 por página",
         )
 
     # ===========================================================
@@ -149,13 +113,13 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
 
     def test_a1_exportacao_pdf_consolidado(self):
         # 6. No passo 3, o ator seleciona a opção de formato "PDF (Relatório Consolidado)".
-        self.browser.get(f"{self.live_server_url}/ativos/turbinas-eolicas/")
-        Select(self.browser.find_element(By.NAME, "status")).select_by_visible_text("Ativo")
-        Select(self.browser.find_element(By.NAME, "usina")).select_by_visible_text("Usina Serra do Mel")
-        self.browser.find_element(By.ID, "btn-pesquisar").click()
-        WebDriverWait(self.browser, 5).until(EC.url_contains("status=Ativo"))
+        self.browser.get(self.url("listagem"))
+        Select(self.find("status")).select_by_visible_text("Ativo")
+        Select(self.find("usina")).select_by_visible_text("Usina Serra do Mel")
+        self.find("btn_pesquisar").click()
+        self.wait.until(EC.url_contains("status=Ativo"))
 
-        btn_pdf = self.browser.find_element(By.ID, "btn-exportar-pdf")
+        btn_pdf = self.find("btn_exportar_pdf")
         self.assertTrue(btn_pdf.is_displayed(), "Botão de exportar PDF deve estar visível")
         href_pdf = btn_pdf.get_attribute("href")
         self.assertIsNotNone(href_pdf)
@@ -164,7 +128,7 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
         # 7. O sistema renderiza o documento com cabeçalho institucional, data/hora de emissão, resumo quantitativo e paginação dinâmica.
         # 8. O sistema realiza a quebra automática de páginas repetindo o cabeçalho das colunas em cada página impressa.
         # 9. O download do arquivo `.pdf` é iniciado com sucesso no navegador.
-        resposta = self._baixar_com_sessao_browser(href_pdf)
+        resposta = self.baixar_com_sessao_browser(href_pdf)
         content_type = resposta.headers.get("Content-Type", "")
         content_disposition = resposta.headers.get("Content-Disposition", "")
         conteudo_pdf = resposta.read()
@@ -180,19 +144,19 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
 
     def test_a2_exportacao_multiplos_filtros_combinados(self):
         # 10. No passo 2, o ator aplica simultaneamente filtros de Fabricante ("Vestas"), Período de Instalação e Potência.
-        self.browser.get(f"{self.live_server_url}/ativos/turbinas-eolicas/")
-        Select(self.browser.find_element(By.NAME, "fabricante")).select_by_visible_text("Vestas Wind Systems")
-        campo_data_inicio = self.browser.find_element(By.NAME, "data_instalacao_inicio")
-        campo_data_fim = self.browser.find_element(By.NAME, "data_instalacao_fim")
+        self.browser.get(self.url("listagem"))
+        Select(self.find("fabricante")).select_by_visible_text("Vestas Wind Systems")
+        campo_data_inicio = self.find("data_instalacao_inicio")
+        campo_data_fim = self.find("data_instalacao_fim")
         self.browser.execute_script("arguments[0].value = '2026-01-01';", campo_data_inicio)
         self.browser.execute_script("arguments[0].value = '2026-12-31';", campo_data_fim)
-        self.browser.find_element(By.NAME, "potencia_min").send_keys("2000000")
+        self.find("potencia_min").send_keys("2000000")
 
         # 11. O ator solicita a exportação do relatório.
-        self.browser.find_element(By.ID, "btn-pesquisar").click()
-        WebDriverWait(self.browser, 5).until(EC.url_contains("potencia_min=2000000"))
+        self.find("btn_pesquisar").click()
+        self.wait.until(EC.url_contains("potencia_min=2000000"))
 
-        btn_csv = self.browser.find_element(By.ID, "btn-exportar-csv")
+        btn_csv = self.find("btn_exportar_csv")
         href_csv = btn_csv.get_attribute("href")
         self.assertIn("fabricante=", href_csv)
         self.assertIn("data_instalacao_inicio=2026-01-01", href_csv)
@@ -201,7 +165,7 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
 
         # 12. O sistema aplica a operação lógica AND entre todos os critérios e gera o arquivo
         #     contendo estritamente os registros que atendem a todas as condições informadas.
-        resposta = self._baixar_com_sessao_browser(href_csv)
+        resposta = self.baixar_com_sessao_browser(href_csv)
         conteudo_csv = resposta.read().decode("utf-8-sig")
         delimitador = ";" if ";" in conteudo_csv.splitlines()[0] else ","
         leitor = list(csv.DictReader(io.StringIO(conteudo_csv), delimiter=delimitador))
@@ -219,22 +183,18 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
 
     def test_a3_tentativa_exportacao_consulta_vazia(self):
         # 13. No passo 2, o ator aplica filtros que não retornam nenhum ativo cadastrado na base (0 registros encontrados).
-        self.browser.get(f"{self.live_server_url}/ativos/turbinas-eolicas/")
-        campo_busca = self.browser.find_element(By.NAME, "busca")
+        self.browser.get(self.url("listagem"))
+        campo_busca = self.find("busca")
         campo_busca.clear()
         campo_busca.send_keys("SERIE-INEXISTENTE-XYZ-999")
-        self.browser.find_element(By.ID, "btn-pesquisar").click()
-        WebDriverWait(self.browser, 5).until(EC.url_contains("busca=SERIE-INEXISTENTE-XYZ-999"))
+        self.find("btn_pesquisar").click()
+        self.wait.until(EC.url_contains("busca=SERIE-INEXISTENTE-XYZ-999"))
 
         # 14. O ator tenta acionar a exportação.
         # 15. O sistema bloqueia a geração do arquivo e exibe a mensagem de aviso:
         #     "Não existem registros para exportação com os filtros aplicados".
-        self.browser.get(
-            f"{self.live_server_url}/ativos/turbinas-eolicas/exportar/csv/?busca=SERIE-INEXISTENTE-XYZ-999"
-        )
-        msg_aviso = WebDriverWait(self.browser, 5).until(
-            EC.presence_of_element_located((By.CSS_SELECTOR, ".alert-warning, .alert-danger, #mensagem-aviso"))
-        )
+        self.browser.get(f"{self.url('exportar_csv')}?busca=SERIE-INEXISTENTE-XYZ-999")
+        msg_aviso = self.wait.until(EC.presence_of_element_located(LOCATORS["warning_message"]))
         self.assertIn("Não existem registros para exportação com os filtros aplicados", msg_aviso.text)
 
     # ===========================================================
@@ -243,19 +203,14 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
 
     def test_a4_tentativa_exportacao_usuario_sem_permissao(self):
         # 16. Um usuário autenticado com perfil restrito (sem permissão de extração de relatórios) tenta acionar a rota de exportação.
-        self.browser.get(f"{self.live_server_url}/logout/")
-        self.browser.get(f"{self.live_server_url}/login/")
-        self.browser.find_element(By.NAME, "username").send_keys("usuario_sem_permissao")
-        self.browser.find_element(By.NAME, "password").send_keys("senha123")
-        self.browser.find_element(By.ID, "btn-login").click()
-        WebDriverWait(self.browser, 5).until(EC.url_contains("/ativos/turbinas-eolicas/"))
+        self.autenticar_como("usuario_sem_permissao")
 
         # 17. O sistema intercepta o acesso não autorizado, bloqueia a operação e retorna resposta HTTP 403 Forbidden.
-        self.browser.get(f"{self.live_server_url}/ativos/turbinas-eolicas/exportar/csv/")
-        conteudo_corpo = self.browser.find_element(By.TAG_NAME, "body").text
+        self.browser.get(self.url("exportar_csv"))
+        conteudo_corpo = self.find("body").text
         self.assertTrue(
             "403" in conteudo_corpo or "permissão" in conteudo_corpo.lower() or "acesso negado" in conteudo_corpo.lower(),
-            "Usuário sem permissão deve receber resposta HTTP 403 Forbidden"
+            "Usuário sem permissão deve receber resposta HTTP 403 Forbidden",
         )
 
     # ===========================================================
@@ -264,8 +219,8 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
 
     def test_a5_bloqueio_processamento_e_tratamento_falha(self):
         # 18. Ao acionar a exportação no passo 3, o sistema desabilita temporariamente o controle na interface ("Gerando arquivo...") para evitar duplo clique acidental.
-        self.browser.get(f"{self.live_server_url}/ativos/turbinas-eolicas/")
-        btn_csv = self.browser.find_element(By.ID, "btn-exportar-csv")
+        self.browser.get(self.url("listagem"))
+        btn_csv = self.find("btn_exportar_csv")
         self.assertTrue(btn_csv.is_displayed())
 
         # 19. O usuário tenta clicar repetidamente durante o processamento; o sistema ignora os acionamentos repetidos.
@@ -279,19 +234,17 @@ class ExportarConsultaTurbinasEolicasTest(BaseTestCase):
         ).lower()
         self.assertTrue(
             "gerando arquivo" in texto_ou_estado or btn_csv.get_attribute("disabled") is not None,
-            "O controle deve indicar processamento ('Gerando arquivo...') ou ser bloqueado contra duplo clique"
+            "O controle deve indicar processamento ('Gerando arquivo...') ou ser bloqueado contra duplo clique",
         )
 
         # 20. Caso ocorra timeout ou interrupção de rede no servidor, o sistema cancela a entrega de arquivos corrompidos,
         #     restaura o botão de exportação e exibe mensagem amigável com orientação para nova tentativa.
-        self.browser.get(f"{self.live_server_url}/ativos/turbinas-eolicas/exportar/csv/?simular_falha=1")
-        msg_erro = WebDriverWait(self.browser, 5).until(
-            EC.presence_of_element_located((By.CSS_SELECTOR, ".alert-danger, .alert-warning, #mensagem-erro"))
-        )
+        self.browser.get(f"{self.url('exportar_csv')}?simular_falha=1")
+        msg_erro = self.wait.until(EC.presence_of_element_located(LOCATORS["error_message"]))
         self.assertTrue(msg_erro.is_displayed(), "Deve exibir mensagem amigável orientando nova tentativa em caso de falha")
 
-        self.browser.get(f"{self.live_server_url}/ativos/turbinas-eolicas/")
-        btn_restaurado = self.browser.find_element(By.ID, "btn-exportar-csv")
+        self.browser.get(self.url("listagem"))
+        btn_restaurado = self.find("btn_exportar_csv")
         self.assertTrue(btn_restaurado.is_enabled(), "O botão de exportação deve permanecer habilitado para nova tentativa")
 
 
